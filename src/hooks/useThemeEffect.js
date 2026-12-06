@@ -1,6 +1,7 @@
+
 import { useEffect } from "react"
 import { useSelector } from "react-redux"
-import { selectTheme } from "../features/ui/uiSlice"
+import { selectTheme } from "../UI/uiSlice"
 
 export function useThemeEffect() {
   const theme = useSelector(selectTheme)

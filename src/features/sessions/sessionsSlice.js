@@ -1,14 +1,17 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit"
 import { timerStopped } from "../timer/timerSlice"
+import { loggedOut } from "../auth/authSlice"
 
 const sessionsSlice = createSlice({
   name: "sessions",
   initialState: [],
   reducers: {},
   extraReducers: (builder) => {
-    builder.addCase(timerStopped, (state, action) => {
-      state.push(action.payload)
-    })
+    builder
+      .addCase(timerStopped, (state, action) => {
+        state.push(action.payload)
+      })
+      .addCase(loggedOut, () => [])
   },
 })
 
