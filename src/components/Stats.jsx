@@ -1,4 +1,6 @@
+import { useSelector } from "react-redux"
 import { useApp } from "../context/AppContext"
+import { selectMinutesPerSubjectThisWeek } from "../features/sessions/sessionsSlice"
 
 function startOfWeek() {
   const d = new Date()
@@ -11,13 +13,7 @@ export default function Stats() {
   const { state } = useApp()
   const weekStart = startOfWeek()
   const completed = state.tasks.filter((t) => t.done).length
-
-  const minutes = {}
-  for (const s of state.sessions) {
-    if (s.startedAt >= weekStart) {
-      minutes[s.subjectId] = (minutes[s.subjectId] ?? 0) + (s.stoppedAt - s.startedAt) / 60000
-    }
-  }
+  const minutes = useSelector((s) => selectMinutesPerSubjectThisWeek(s, weekStart))
 
   return (
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">

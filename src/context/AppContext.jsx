@@ -10,8 +10,6 @@ const initialState = {
   ],
   filter: "all", // "all" | "todo" | "done"
   search: "", // PROBLEM: local UI state stored globally
-  timer: { running: false, elapsed: 0 }, // PROBLEM: elapsed is a ticking value
-  sessions: [],
   theme: "light",
   user: null,
 }
@@ -42,26 +40,12 @@ function appReducer(state, action) {
       return { ...state, filter: action.filter }
     case "SET_SEARCH":
       return { ...state, search: action.search }
-    case "START_TIMER":
-      return {
-        ...state,
-        // PROBLEM: Date.now() inside a reducer is impure
-        timer: { running: true, elapsed: 0, startedAt: Date.now(), subjectId: action.subjectId },
-      }
-    case "TICK": // PROBLEM: a global update every second
-      return { ...state, timer: { ...state.timer, elapsed: state.timer.elapsed + 1 } }
-    case "STOP_TIMER":
-      return {
-        ...state,
-        timer: { running: false, elapsed: 0 },
-        sessions: [...state.sessions, action.session],
-      }
     case "TOGGLE_THEME":
       return { ...state, theme: state.theme === "dark" ? "light" : "dark" }
     case "LOGIN":
       return { ...state, user: action.user }
     case "LOGOUT":
-      return { ...state, user: null, tasks: [], sessions: [] }
+      return { ...state, user: null, tasks: [] }
     default:
       return state
   }
@@ -70,7 +54,7 @@ function appReducer(state, action) {
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(appReducer, initialState, loadFromStorage)
 
-  // PROBLEM: the WHOLE state is saved on every change, even each timer tick
+  // PROBLEM: the WHOLE state is saved on every change
   useEffect(() => {
     localStorage.setItem("twiga", JSON.stringify(state))
   }, [state])
